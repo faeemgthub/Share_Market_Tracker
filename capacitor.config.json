@@ -1,0 +1,12 @@
+{
+  "appId": "in.orderpulse.app",
+  "appName": "OrderPulse",
+  "webDir": "www",
+  "backgroundColor": "#0f172a",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
