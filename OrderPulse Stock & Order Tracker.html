@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OrderPulse" />
+  <title>OrderPulse — Listed Stock & Order Book Tracker</title>
+
+  <style>
+    /* ==================== CSS VARIABLES & RESET ==================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-navy: #0f172a;
+      --bg-navy-light: #1e293b;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-bg: #eff6ff;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 32px rgba(15, 23, 42, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      padding-bottom: 92px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== GLOBAL ERROR BANNER ==================== */
+    #global-error-banner {
+      background: #991b1b;
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+    }
+
+    /* ==================== STICKY TOP HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-navy);
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .badge-nse {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== BUTTON STYLES ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-dark {
+      background: var(--bg-navy);
+      color: #ffffff;
+    }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+    }
+    .btn-green:hover { background: #047857; }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .btn-danger-soft {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ==================== MAIN CONTAINER & CARDS ==================== */
+    .main-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==================== PORTFOLIO BANNER ==================== */
+    .portfolio-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .banner-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid #334155;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-tile {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .kpi-tile-title {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .kpi-tile-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-tile-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* ==================== SEARCH & FILTER BARS ==================== */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .search-input {
+      padding-left: 34px;
+    }
+
+    .chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--bg-navy);
+      color: #ffffff;
+      border-color: var(--bg-navy);
+      font-weight: 700;
+    }
+
+    /* ==================== WATCHLIST STOCK CARDS ==================== */
+    .stock-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.15s;
+    }
+
+    .stock-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .stock-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stock-meta-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .ticker-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+    }
+
+    .exch-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-bg);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .health-green {
+      background: var(--green-bg);
+      color: #065f46;
+      border-color: var(--green-border);
+    }
+
+    .health-amber {
+      background: var(--amber-bg);
+      color: #92400e;
+      border-color: var(--amber-border);
+    }
+
+    .health-red {
+      background: var(--red-bg);
+      color: #991b1b;
+      border-color: var(--red-border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+
+    .stock-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stock-sub-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .overdue-tag {
+      background: var(--red);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .stock-price-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .price-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .icon-btn-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn-mini:hover {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .pct-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pct-up { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .pct-down { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+    /* Collapsible Score Breakdown Box */
+    .score-breakdown-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 11px;
+    }
+
+    .score-breakdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+
+    .driver-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .driver-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Order Metric Boxes on Card */
+    .order-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .order-mini-box {
+      border-radius: 10px;
+      padding: 8px 9px;
+      min-width: 0;
+    }
+
+    .omb-green { background: #ecfdf5; border: 1px solid #d1fae5; }
+    .omb-blue { background: #eff6ff; border: 1px solid #dbeafe; }
+    .omb-amber { background: #fffbeb; border: 1px solid #fef3c7; }
+
+    .omb-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .omb-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-fill-exec {
+      background: var(--primary);
+      height: 100%;
+    }
+
+    .progress-fill-pend {
+      background: #f59e0b;
+      height: 100%;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    /* ==================== ORDER FEED CARDS ==================== */
+    .event-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-card.overdue {
+      border-color: #fca5a5;
+      background: #fffafa;
+    }
+
+    .event-type-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .et-received { background: var(--green-bg); color: #065f46; border: 1px solid var(--green-border); }
+    .et-executed { background: var(--primary-bg); color: #1e40af; border: 1px solid #bfdbfe; }
+    .et-cancelled { background: var(--red-bg); color: #991b1b; border: 1px solid var(--red-border); }
+    .et-guidance { background: #f1f5f9; color: #334155; border: 1px solid var(--border-strong); }
+
+    /* ==================== FLOATING ACTION BUTTON & BOTTOM NAV ==================== */
+    .fab-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 78px;
+      z-index: 35;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* ==================== MODALS & SHEETS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-panel {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-panel {
+        border-radius: 18px;
+      }
+    }
+
+    .modal-panel-wide {
+      max-width: 680px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-list {
+      margin-top: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: #ffffff;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--primary-bg);
+    }
+
+    /* Segmented Tabs inside Detail Modal */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .seg-tab {
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .seg-tab.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==================== REPORT TABLES & PRINT ==================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .report-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .report-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    .report-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-right { text-align: right; }
+    .text-green { color: var(--green); }
+    .text-blue { color: var(--primary); }
+    .text-amber { color: var(--amber); }
+    .text-red { color: var(--red); }
+
+    /* Toast */
+    #toast-box {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .toast-pill {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #334155;
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .app-header, .bottom-nav, .fab-btn, #report-controls-box, #report-export-bar, #toast-box, #global-error-banner {
+        display: none !important;
+      }
+      .main-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      #view-report {
+        display: block !important;
+      }
+      #printable-report {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Error Catcher Banner (Hidden unless an uncaught runtime error occurs) -->
+  <div id="global-error-banner" class="hidden">
+    <span id="global-error-text"></span>
+    <button type="button" data-action="dismiss-error" style="color:#fff;font-weight:800;padding:2px 8px;border:1px solid rgba(255,255,255,0.4);border-radius:6px;">Dismiss</button>
+  </div>
+
+  <!-- ==================== STICKY APP HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">OrderPulse</span>
+            <span class="badge-nse">NSE / BSE</span>
+          </div>
+          <div class="brand-sub">Order Book, Health Score & Report Tracker</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-dark" data-action="open-add-stock">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Stock</span>
+        </button>
+        <button type="button" class="btn btn-ghost" data-action="open-backup" title="Backup & Data Settings" style="padding:9px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: WATCHLIST ==================== -->
+    <section id="view-watchlist" class="section-stack">
+      <!-- Portfolio Summary Banner -->
+      <div class="portfolio-banner">
+        <div class="banner-top">
+          <span class="banner-label">Tracked Watchlist Order Book</span>
+          <span id="storage-badge" class="status-pill">Ready</span>
+        </div>
+        <div class="kpi-grid-3">
+          <div class="kpi-tile">
+            <div class="kpi-tile-title">Companies</div>
+            <div id="kpi-companies" class="kpi-tile-val mono">0</div>
+            <div class="kpi-tile-sub">Active Watchlist</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-tile-title">Pending Book</div>
+            <div id="kpi-pending" class="kpi-tile-val mono" style="color:#fbbf24;">₹0 Cr</div>
+            <div class="kpi-tile-sub">To Be Executed</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-tile-title">Executed</div>
+            <div id="kpi-executed" class="kpi-tile-val mono" style="color:#60a5fa;">₹0 Cr</div>
+            <div class="kpi-tile-sub">Completed Value</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Live Price Sync -->
+      <div class="filter-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="watchlist-search-input" class="input-field search-input" placeholder="Filter watchlist by name, ticker, sector..." />
+        </div>
+        <button type="button" class="btn btn-outline" data-action="sync-prices">
+          <svg id="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Sync Prices</span>
+        </button>
+      </div>
+
+      <!-- Sector Filter Pills -->
+      <div id="sector-pills-row" class="chips-scroll"></div>
+
+      <!-- Watchlist Cards List -->
+      <div id="watchlist-list" class="section-stack"></div>
+    </section>
+
+    <!-- ==================== TAB 2: ORDER LOG ==================== -->
+    <section id="view-orderlog" class="section-stack hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <h2 style="font-size:17px;font-weight:800;">Order & Milestone Ledger</h2>
+          <p style="font-size:12px;color:var(--text-muted);">Track orders received, executed, overdue & guidance updates</p>
+        </div>
+        <button type="button" class="btn btn-green" data-action="open-log-event">
+          <span>+ Log Event</span>
+        </button>
+      </div>
+
+      <div id="log-type-chips" class="chips-scroll">
+        <button type="button" class="chip active" data-action="filter-log-type" data-type="ALL">All Events</button>
+        <button type="button" class="chip" data-action="filter-log-type" data-type="Order Received">Order Received</button>
+        <button type="button" class="chip" data-action="filter-log-type" data-type="Order Executed">Order Executed</button>
+        <button type="button" class="chip" data-action="filter-log-type" data-type="Order Cancelled">Order Cancelled</button>
+        <button type="button" class="chip" data-action="filter-log-type" data-type="Guidance Update">Guidance / Update</button>
+      </div>
+
+      <select id="log-company-filter" class="select-field"></select>
+
+      <div id="orderlog-list" class="section-stack"></div>
+    </section>
+
+    <!-- ==================== TAB 3: ONE-CLICK REPORT ==================== -->
+    <section id="view-report" class="section-stack hidden">
+      <div id="report-controls-box" class="card section-stack">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <h2 style="font-size:16px;font-weight:800;">One-Click Executive Report</h2>
+            <p style="font-size:12px;color:var(--text-muted);">Generate a formatted A4 & WhatsApp summary of your tracked companies</p>
+          </div>
+          <span class="exch-badge">PDF / Share Ready</span>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="report-scope">Report Scope</label>
+            <select id="report-scope" class="select-field"></select>
+          </div>
+          <div>
+            <label class="field-label" for="report-period">Timeframe</label>
+            <select id="report-period" class="select-field">
+              <option value="ALL">All Time (Complete History)</option>
+              <option value="90">Last 90 Days (Quarter)</option>
+              <option value="30">Last 30 Days (Monthly)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="report-notes">Analyst Commentary (Optional)</label>
+          <textarea id="report-notes" class="textarea-field" rows="2" placeholder="Add your personal notes on order inflow momentum, execution pace, or risks..."></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" style="padding:12px;font-size:14px;" data-action="generate-report">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Generate Report</span>
+        </button>
+      </div>
+
+      <!-- Export Actions Bar -->
+      <div id="report-export-bar" class="form-grid-3 hidden">
+        <button type="button" class="btn btn-dark" data-action="print-report">Print / Save PDF</button>
+        <button type="button" class="btn btn-green" data-action="copy-whatsapp">Copy WhatsApp</button>
+        <button type="button" class="btn btn-outline" data-action="download-json">Export JSON</button>
+      </div>
+
+      <!-- Printable A4 Report Preview -->
+      <div id="printable-report" class="card section-stack hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING QUICK LOG BUTTON ==================== -->
+  <button type="button" id="fab-log-order" class="fab-btn" data-action="open-log-event">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Log Order</span>
+  </button>
+
+  <!-- ==================== BOTTOM MOBILE NAVIGATION BAR ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="watchlist">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Watchlist</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="orderlog">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Order Log</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="report">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Report</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD STOCK (INSTANT SEARCH) ==================== -->
+  <div id="modal-add-stock" class="modal-backdrop hidden" data-backdrop="modal-add-stock">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Add Listed Company</div>
+          <div class="modal-subtitle">Search 105+ Indian NSE/BSE stocks instantly or add custom</div>
+        </div>
+        <button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-add-stock" aria-label="Close">✕</button>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <label class="field-label" for="add-stock-search" style="margin:0;">Search Company Name or Ticker</label>
+          <span id="web-search-status" style="font-size:10px;font-weight:700;color:var(--primary);"></span>
+        </div>
+        <input type="text" id="add-stock-search" class="input-field" autocomplete="off" placeholder="Type e.g. HAL, RVNL, Dixon, Tata Power, Mazagon..." />
+        <div id="add-stock-dropdown" class="autocomplete-list hidden"></div>
+      </div>
+
+      <form id="form-add-stock" style="display:flex;flex-direction:column;gap:10px;padding-top:8px;border-top:1px solid #f1f5f9;">
+        <input type="hidden" id="add-yahoo-sym" />
+        <input type="hidden" id="add-prev-close" />
+
+        <div>
+          <label class="field-label" for="add-comp-name">Company Name *</label>
+          <input type="text" id="add-comp-name" class="input-field" required placeholder="e.g. Hindustan Aeronautics Limited" />
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="field-label" for="add-ticker">Ticker *</label>
+            <input type="text" id="add-ticker" class="input-field mono" required placeholder="HAL" style="text-transform:uppercase;font-weight:700;" />
+          </div>
+          <div>
+            <label class="field-label" for="add-exchange">Exchange</label>
+            <select id="add-exchange" class="select-field">
+              <option value="NSE">NSE</option>
+              <option value="BSE">BSE</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="add-sector">Sector</label>
+            <input type="text" id="add-sector" class="input-field" placeholder="Defence" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="add-price">Current Price (₹) *</label>
+            <input type="number" step="0.01" min="0.01" id="add-price" class="input-field mono" required placeholder="0.00" style="font-weight:700;" />
+          </div>
+          <div>
+            <label class="field-label" for="add-opening-book">Opening Order Book (₹ Cr)</label>
+            <input type="number" step="0.01" min="0" id="add-opening-book" class="input-field mono" value="0" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="padding-top:4px;">
+          <button type="button" class="btn btn-ghost btn-full" data-action="close-modal" data-modal="modal-add-stock">Cancel</button>
+          <button type="submit" class="btn btn-dark btn-full">Add to Watchlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: LOG ORDER / EVENT ==================== -->
+  <div id="modal-log-event" class="modal-backdrop hidden" data-backdrop="modal-log-event">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Log Order / Milestone Event</div>
+          <div class="modal-subtitle">Record new contract wins, executions, deadlines & margin quality</div>
+        </div>
+        <button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-log-event" aria-label="Close">✕</button>
+      </div>
+
+      <form id="form-log-event" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="field-label" for="evt-company">Company *</label>
+          <select id="evt-company" class="select-field" required></select>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evt-type">Event Type *</label>
+            <select id="evt-type" class="select-field" required>
+              <option value="Order Received">Order Received (+)</option>
+              <option value="Order Executed">Order Executed (✓)</option>
+              <option value="Order Cancelled">Order Cancelled (-)</option>
+              <option value="Guidance Update">Guidance / Update</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="evt-date">Event Date *</label>
+            <input type="date" id="evt-date" class="input-field mono" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="evt-desc">Client / Project Name *</label>
+          <input type="text" id="evt-desc" class="input-field" required placeholder="e.g., NTPC 300 MW Solar EPC Package" />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evt-value">Order Value (₹ Crores)</label>
+            <input type="number" step="0.01" min="0" id="evt-value" class="input-field mono" value="0" style="font-weight:700;" />
+          </div>
+          <div>
+            <label class="field-label" for="evt-price">Share Price on Date (₹) *</label>
+            <input type="number" step="0.01" min="0.01" id="evt-price" class="input-field mono" required style="font-weight:700;" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evt-margin">Margin Profile</label>
+            <select id="evt-margin" class="select-field">
+              <option value="Standard">Standard</option>
+              <option value="High Margin">High Margin</option>
+              <option value="Aggressive / Low Margin">Aggressive / Low Margin</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="evt-segment">Client Segment</label>
+            <select id="evt-segment" class="select-field">
+              <option value="Govt / PSU">Govt / PSU</option>
+              <option value="Private Domestic">Private Domestic</option>
+              <option value="Export">Export</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evt-due-date">Expected Completion Date</label>
+            <input type="date" id="evt-due-date" class="input-field mono" />
+          </div>
+          <div>
+            <label class="field-label" for="evt-notes">Execution Notes</label>
+            <input type="text" id="evt-notes" class="input-field" placeholder="e.g., 18M LOA Awarded" />
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="padding-top:4px;">
+          <button type="button" class="btn btn-ghost btn-full" data-action="close-modal" data-modal="modal-log-event">Cancel</button>
+          <button type="submit" class="btn btn-green btn-full">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: COMPANY DETAIL DRAWER ==================== -->
+  <div id="modal-company-detail" class="modal-backdrop hidden" data-backdrop="modal-company-detail">
+    <div id="company-detail-content" class="modal-panel modal-panel-wide"></div>
+  </div>
+
+  <!-- ==================== MODAL 4: QUICK PRICE UPDATE ==================== -->
+  <div id="modal-edit-price" class="modal-backdrop hidden" data-backdrop="modal-edit-price">
+    <div class="modal-panel" style="max-width:340px;">
+      <div class="modal-header">
+        <div id="edit-price-title" class="modal-title">Update Share Price</div>
+        <button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-edit-price" aria-label="Close">✕</button>
+      </div>
+      <form id="form-edit-price" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="edit-price-id" />
+        <div>
+          <label class="field-label" for="edit-price-input">Latest Share Price (₹)</label>
+          <input type="number" step="0.01" min="0.01" id="edit-price-input" class="input-field mono" required style="font-size:16px;font-weight:800;" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Update Price</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: BACKUP & DATA SETTINGS ==================== -->
+  <div id="modal-backup" class="modal-backdrop hidden" data-backdrop="modal-backup">
+    <div class="modal-panel" style="max-width:380px;">
+      <div class="modal-header">
+        <div class="modal-title">Backup & Watchlist Data</div>
+        <button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-backup" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-muted);">
+        Export your watchlist, health fundamentals, and order ledger as JSON, restore from a backup file, or reset to the default Indian stocks sample portfolio.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn btn-dark btn-full" data-action="download-json">Download JSON Backup</button>
+        <label class="btn btn-ghost btn-full" style="cursor:pointer;">
+          <span>Import JSON Backup</span>
+          <input type="file" id="import-json-input" accept=".json" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-danger-soft btn-full" data-action="reset-sample">Reset to Default Sample Stocks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-box"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Global error listener so any runtime issue surfaces gracefully
+      window.addEventListener('error', function (ev) {
+        var banner = document.getElementById('global-error-banner');
+        var txt = document.getElementById('global-error-text');
+        if (banner && txt) {
+          txt.textContent = 'Notice: ' + (ev.message || 'Unexpected script error');
+          banner.classList.remove('hidden');
+        }
+      });
+
+      var STORAGE_KEY = 'orderpulse_v4_selfcontained';
+
+      // ==================== 1. SANDBOX-SAFE STORAGE HELPER ====================
+      var memoryStore = {};
+      var persistentStorageWorks = true;
+
+      var safeStorage = {
+        getItem: function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            persistentStorageWorks = false;
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        setItem: function (key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            persistentStorageWorks = false;
+            memoryStore[key] = String(val);
+          }
+        }
+      };
+
+      // ==================== 2. BUILT-IN 105+ INDIAN NSE/BSE DIRECTORY ====================
+      // Tuple: [ticker, name, exchange, sector, refPrice]
+      var RAW_STOCKS = [
+        ['RVNL', 'Rail Vikas Nigam Ltd', 'NSE', 'Railways & Infra', 442.50],
+        ['SUZLON', 'Suzlon Energy Ltd', 'NSE', 'Renewable Energy', 64.80],
+        ['KPITTECH', 'KPIT Technologies Ltd', 'NSE', 'Auto ER&D / IT', 1420.00],
+        ['IRFC', 'Indian Railway Finance Corp Ltd', 'NSE', 'Railway Finance', 148.20],
+        ['IRCTC', 'Indian Railway Catering & Tourism Corp', 'NSE', 'Railways & Tourism', 815.40],
+        ['IRCON', 'Ircon International Ltd', 'NSE', 'Railways & Infra', 214.60],
+        ['RITES', 'RITES Ltd', 'NSE', 'Transport Consultancy', 289.00],
+        ['TITAGARH', 'Titagarh Rail Systems Ltd', 'NSE', 'Rail Wagons & Coaches', 1145.00],
+        ['TEXRAIL', 'Texmaco Rail & Engineering Ltd', 'NSE', 'Rail Wagons & EPC', 198.40],
+        ['JWL', 'Jupiter Wagons Ltd', 'NSE', 'Railway Freight Wagons', 492.30],
+        ['LT', 'Larsen & Toubro Ltd', 'NSE', 'Engineering & Infra', 3645.00],
+        ['KEC', 'KEC International Ltd', 'NSE', 'Power T&D EPC', 1042.50],
+        ['KALPATPOWR', 'Kalpataru Projects International Ltd', 'NSE', 'Power & Infra EPC', 1248.00],
+        ['NCC', 'NCC Ltd', 'NSE', 'Civil Construction', 298.75],
+        ['NBCC', 'NBCC (India) Ltd', 'NSE', 'Redevelopment & PMC', 96.40],
+        ['PNCINFRA', 'PNC Infratech Ltd', 'NSE', 'Highways & Water Infra', 318.20],
+        ['HGINFRA', 'H.G. Infra Engineering Ltd', 'NSE', 'Roads & Railways EPC', 1385.00],
+        ['AHLUCONT', 'Ahluwalia Contracts (India) Ltd', 'NSE', 'Urban Construction', 1012.00],
+        ['JKIL', 'J. Kumar Infraprojects Ltd', 'NSE', 'Metro & Urban Infra', 764.50],
+        ['DBL', 'Dilip Buildcon Ltd', 'NSE', 'Highways & Mining EPC', 468.90],
+        ['IRB', 'IRB Infrastructure Developers Ltd', 'NSE', 'BOT Toll & Highways', 58.30],
+        ['KNRCON', 'KNR Constructions Ltd', 'NSE', 'Roads & Irrigation', 312.40],
+        ['ENGINERSIN', 'Engineers India Ltd', 'NSE', 'Energy Consultancy EPC', 194.50],
+        ['HAL', 'Hindustan Aeronautics Ltd', 'NSE', 'Aerospace & Defence', 4285.00],
+        ['BEL', 'Bharat Electronics Ltd', 'NSE', 'Defence Electronics', 296.40],
+        ['BDL', 'Bharat Dynamics Ltd', 'NSE', 'Defence Missiles', 1124.00],
+        ['MAZDOCK', 'Mazagon Dock Shipbuilders Ltd', 'NSE', 'Defence Shipbuilding', 4410.00],
+        ['COCHINSHIP', 'Cochin Shipyard Ltd', 'NSE', 'Shipbuilding & Repair', 1540.00],
+        ['GRSE', 'Garden Reach Shipbuilders & Engineers', 'NSE', 'Defence Shipbuilding', 1625.00],
+        ['DATAPATTNS', 'Data Patterns (India) Ltd', 'NSE', 'Defence Radar & Avionics', 2410.00],
+        ['PARAS', 'Paras Defence and Space Technologies', 'NSE', 'Defence Optics & Space', 1035.00],
+        ['SOLARINDS', 'Solar Industries India Ltd', 'NSE', 'Defence & Explosives', 10450.00],
+        ['BEML', 'BEML Ltd', 'NSE', 'Defence & Metro Coaches', 3890.00],
+        ['MTARTECH', 'MTAR Technologies Ltd', 'NSE', 'Space, Nuclear & Defence', 1685.00],
+        ['CENTUM', 'Centum Electronics Ltd', 'NSE', 'Defence & Aerospace ESDM', 1540.00],
+        ['ZENTEC', 'Zen Technologies Ltd', 'NSE', 'Anti-Drone & Simulators', 1840.00],
+        ['TATAPOWER', 'Tata Power Company Ltd', 'NSE', 'Power & Renewables', 418.60],
+        ['NTPC', 'NTPC Ltd', 'NSE', 'Power Generation', 376.80],
+        ['POWERGRID', 'Power Grid Corp of India Ltd', 'NSE', 'Power Transmission', 324.50],
+        ['ADANIGREEN', 'Adani Green Energy Ltd', 'NSE', 'Solar & Wind Utility', 1185.00],
+        ['ADANIPOWER', 'Adani Power Ltd', 'NSE', 'Thermal Power', 548.20],
+        ['INOXWIND', 'Inox Wind Ltd', 'NSE', 'Wind Turbine EPC', 194.20],
+        ['WAAREEENER', 'Waaree Energies Ltd', 'NSE', 'Solar PV Manufacturing', 2845.00],
+        ['PREMIERENE', 'Premier Energies Ltd', 'NSE', 'Solar Cells & Modules', 1240.00],
+        ['SWSOLAR', 'Sterling and Wilson Renewable Energy', 'NSE', 'Solar EPC', 485.00],
+        ['KPIGREEN', 'KPI Green Energy Ltd', 'NSE', 'Solar & Hybrid IPP', 792.40],
+        ['SJVN', 'SJVN Ltd', 'NSE', 'Hydro & Solar Power', 112.60],
+        ['NHPC', 'NHPC Ltd', 'NSE', 'Hydro Power Generation', 84.30],
+        ['IREDA', 'Indian Renewable Energy Dev Agency', 'NSE', 'Green Energy Finance', 212.40],
+        ['HUDCO', 'Housing & Urban Development Corp', 'NSE', 'Infra & Housing Finance', 238.50],
+        ['TORNTPOWER', 'Torrent Power Ltd', 'NSE', 'Power Distribution', 1580.00],
+        ['JSWENERGY', 'JSW Energy Ltd', 'NSE', 'Thermal & Green Power', 674.00],
+        ['BHEL', 'Bharat Heavy Electricals Ltd', 'NSE', 'Power Equipment EPC', 242.50],
+        ['THERMAX', 'Thermax Ltd', 'NSE', 'Clean Energy & Boilers', 4620.00],
+        ['TRITURBINE', 'Triveni Turbine Ltd', 'NSE', 'Industrial Steam Turbines', 724.00],
+        ['ABB', 'ABB India Ltd', 'NSE', 'Electrification & Robotics', 7180.00],
+        ['SIEMENS', 'Siemens Ltd', 'NSE', 'Industrial Automation', 7340.00],
+        ['CGPOWER', 'CG Power and Industrial Solutions Ltd', 'NSE', 'Transformers & Motors', 742.00],
+        ['POWERINDIA', 'Hitachi Energy India Ltd', 'NSE', 'High-Voltage Grid Tech', 12950.00],
+        ['APARINDS', 'Apar Industries Ltd', 'NSE', 'Conductors & Cables', 9420.00],
+        ['POLYCAB', 'Polycab India Ltd', 'NSE', 'Wires, Cables & FMEG', 6840.00],
+        ['KEI', 'KEI Industries Ltd', 'NSE', 'EHV & Power Cables', 4290.00],
+        ['HAVELLS', 'Havells India Ltd', 'NSE', 'Switchgear & Electricals', 1685.00],
+        ['CUMMINSIND', 'Cummins India Ltd', 'NSE', 'Powergen Engines', 3490.00],
+        ['VOLTAMP', 'Voltamp Transformers Ltd', 'NSE', 'Power Transformers', 10240.00],
+        ['TRIL', 'Transformers and Rectifiers (India) Ltd', 'NSE', 'High-Voltage Transformers', 945.00],
+        ['PRAJIND', 'Praj Industries Ltd', 'NSE', 'Bioenergy & Ethanol Plants', 784.00],
+        ['DIXON', 'Dixon Technologies (India) Ltd', 'NSE', 'Electronics Manufacturing', 15840.00],
+        ['KAYNES', 'Kaynes Technology India Ltd', 'NSE', 'ESDM & Semiconductors', 5920.00],
+        ['SYRMA', 'Syrma SGS Technology Ltd', 'NSE', 'Electronics Manufacturing', 548.00],
+        ['AMBER', 'Amber Enterprises India Ltd', 'NSE', 'HVAC & Electronics EMS', 6120.00],
+        ['TEJASNET', 'Tejas Networks Ltd', 'NSE', '5G & Optical Telecom Gear', 1295.00],
+        ['HFCL', 'HFCL Ltd', 'NSE', 'Optical Fiber & Telecom', 128.40],
+        ['STLTECH', 'Sterlite Technologies Ltd', 'NSE', 'Optical Network Solutions', 122.80],
+        ['OLECTRA', 'Olectra Greentech Ltd', 'NSE', 'Electric Buses & Insulators', 1620.00],
+        ['JBMA', 'JBM Auto Ltd', 'NSE', 'Electric Buses & Auto Systems', 1785.00],
+        ['TATAELXSI', 'Tata Elxsi Ltd', 'NSE', 'Design & Embedded Tech', 6680.00],
+        ['TATATECH', 'Tata Technologies Ltd', 'NSE', 'Engineering R&D Services', 964.00],
+        ['PERSISTENT', 'Persistent Systems Ltd', 'NSE', 'Digital Engineering IT', 5890.00],
+        ['CYIENT', 'Cyient Ltd', 'NSE', 'Aerospace & Rail ER&D', 1895.00],
+        ['LTTS', 'L&T Technology Services Ltd', 'NSE', 'Engineering R&D', 5240.00],
+        ['TCS', 'Tata Consultancy Services Ltd', 'NSE', 'IT Services', 4185.00],
+        ['INFY', 'Infosys Ltd', 'NSE', 'IT Services', 1872.00],
+        ['HCLTECH', 'HCL Technologies Ltd', 'NSE', 'IT & Engineering Services', 1864.00],
+        ['WIPRO', 'Wipro Ltd', 'NSE', 'IT Consulting', 578.00],
+        ['TECHM', 'Tech Mahindra Ltd', 'NSE', 'Telecom & Enterprise IT', 1712.00],
+        ['TATAMOTORS', 'Tata Motors Ltd', 'NSE', 'Passenger & EV Vehicles', 792.00],
+        ['M&M', 'Mahindra & Mahindra Ltd', 'NSE', 'SUVs & Farm Equipment', 2985.00],
+        ['MARUTI', 'Maruti Suzuki India Ltd', 'NSE', 'Passenger Vehicles', 11180.00],
+        ['BAJAJ-AUTO', 'Bajaj Auto Ltd', 'NSE', '2-Wheelers & EVs', 9140.00],
+        ['TVSMOTOR', 'TVS Motor Company Ltd', 'NSE', '2-Wheelers & EVs', 2460.00],
+        ['BHARATFORG', 'Bharat Forge Ltd', 'NSE', 'Auto Forgings & Defence', 1345.00],
+        ['SONACOMS', 'Sona BLW Precision Forgings Ltd', 'NSE', 'EV Driveline Systems', 668.00],
+        ['RELIANCE', 'Reliance Industries Ltd', 'NSE', 'Energy, Retail & Telecom', 1294.00],
+        ['HDFCBANK', 'HDFC Bank Ltd', 'NSE', 'Private Sector Banking', 1785.00],
+        ['ICICIBANK', 'ICICI Bank Ltd', 'NSE', 'Private Sector Banking', 1298.00],
+        ['SBIN', 'State Bank of India', 'NSE', 'PSU Banking', 834.00],
+        ['AXISBANK', 'Axis Bank Ltd', 'NSE', 'Private Sector Banking', 1148.00],
+        ['BAJFINANCE', 'Bajaj Finance Ltd', 'NSE', 'NBFC & Consumer Lending', 6740.00],
+        ['PFC', 'Power Finance Corporation Ltd', 'NSE', 'Power Sector NBFC', 486.00],
+        ['RECLTD', 'REC Ltd', 'NSE', 'Power & Infra Finance', 532.00],
+        ['SUNPHARMA', 'Sun Pharmaceutical Industries Ltd', 'NSE', 'Specialty Pharma', 1794.00],
+        ['CIPLA', 'Cipla Ltd', 'NSE', 'Pharmaceuticals', 1495.00],
+        ['ULTRACEMCO', 'UltraTech Cement Ltd', 'NSE', 'Cement & Building Materials', 11340.00],
+        ['JSWSTEEL', 'JSW Steel Ltd', 'NSE', 'Steel Manufacturing', 978.00],
+        ['TATASTEEL', 'Tata Steel Ltd', 'NSE', 'Integrated Steel', 144.80],
+        ['HINDALCO', 'Hindalco Industries Ltd', 'NSE', 'Aluminium & Copper', 658.00],
+        ['COALINDIA', 'Coal India Ltd', 'NSE', 'Coal Mining & Energy', 418.00],
+        ['ZOMATO', 'Zomato Ltd', 'NSE', 'Quick Commerce & FoodTech', 278.50],
+        ['TRENT', 'Trent Ltd', 'NSE', 'Fashion & Lifestyle Retail', 6840.00],
+        ['TITAN', 'Titan Company Ltd', 'NSE', 'Jewellery & Watches', 3290.00]
+      ];
+
+      var STOCK_DIRECTORY = RAW_STOCKS.map(function (row) {
+        return {
+          ticker: row[0],
+          name: row[1],
+          exchange: row[2],
+          sector: row[3],
+          refPrice: row[4],
+          yahooSymbol: row[0] + '.NS'
+        };
+      });
+
+      // ==================== 3. DEFAULT PRE-LOADED SAMPLE PORTFOLIO ====================
+      function getDefaultFundamentals() {
+        return {
+          annualRevenue: 5000,
+          opmCurrent: 12.0,
+          opmTrend: 'Stable',
+          ocfToPat: 0.85,
+          debtorDays: 65,
+          debtToEquity: 0.30,
+          promoterPledgeHigh: false,
+          fiiDiiBuying: false,
+          mgmtAuditorAlert: false,
+          thesis: '',
+          exitTrigger: ''
+        };
+      }
+
+      var SAMPLE_DATA = {
+        companies: [
+          {
+            id: 'comp_rvnl',
+            ticker: 'RVNL',
+            name: 'Rail Vikas Nigam Ltd',
+            exchange: 'NSE',
+            yahooSymbol: 'RVNL.NS',
+            sector: 'Railways & Infra',
+            currentPrice: 442.50,
+            prevClose: 432.13,
+            openingOrderBook: 84500.00,
+            fundamentals: {
+              annualRevenue: 21500,
+              opmCurrent: 6.4,
+              opmTrend: 'Contracting',
+              ocfToPat: 0.52,
+              debtorDays: 126,
+              debtToEquity: 0.45,
+              promoterPledgeHigh: false,
+              fiiDiiBuying: false,
+              mgmtAuditorAlert: false,
+              thesis: 'Multi-year ~₹85,000 Cr railway, metro & Vande Bharat order book (~4x annual revenue) ensures strong top-line visibility.',
+              exitTrigger: 'Exit if OPM drops below 5.5% for 2 straight quarters or debtor days cross 145 days.'
+            }
+          },
+          {
+            id: 'comp_suzlon',
+            ticker: 'SUZLON',
+            name: 'Suzlon Energy Ltd',
+            exchange: 'NSE',
+            yahooSymbol: 'SUZLON.NS',
+            sector: 'Renewable Energy',
+            currentPrice: 64.80,
+            prevClose: 65.52,
+            openingOrderBook: 3920.00,
+            fundamentals: {
+              annualRevenue: 8400,
+              opmCurrent: 15.6,
+              opmTrend: 'Expanding',
+              ocfToPat: 0.94,
+              debtorDays: 64,
+              debtToEquity: 0.06,
+              promoterPledgeHigh: false,
+              fiiDiiBuying: true,
+              mgmtAuditorAlert: false,
+              thesis: 'Net-debt-free turnaround leader in S144 wind turbines with 5+ GW order book and high-margin recurring O&M cash flows.',
+              exitTrigger: 'Exit if quarterly WTG commissioning misses guidance by >15% or order cancellations rise.'
+            }
+          },
+          {
+            id: 'comp_kpittech',
+            ticker: 'KPITTECH',
+            name: 'KPIT Technologies Ltd',
+            exchange: 'NSE',
+            yahooSymbol: 'KPITTECH.NS',
+            sector: 'Auto ER&D / IT',
+            currentPrice: 1420.00,
+            prevClose: 1394.89,
+            openingOrderBook: 2680.00,
+            fundamentals: {
+              annualRevenue: 5600,
+              opmCurrent: 20.8,
+              opmTrend: 'Expanding',
+              ocfToPat: 1.06,
+              debtorDays: 52,
+              debtToEquity: 0.02,
+              promoterPledgeHigh: false,
+              fiiDiiBuying: true,
+              mgmtAuditorAlert: false,
+              thesis: 'Pure-play Software-Defined Vehicle (SDV) engineering partner to global auto OEMs with 20%+ OPM and >100% OCF/PAT conversion.',
+              exitTrigger: 'Exit if constant-currency TCV deal wins slow for 2 consecutive quarters or OPM slips below 18%.'
+            }
+          }
+        ],
+        events: [
+          {
+            id: 'evt_rvnl_1',
+            companyId: 'comp_rvnl',
+            type: 'Order Received',
+            description: 'Southern Railway — Track Doubling & 2x25kV Electrification EPC',
+            value: 625.40,
+            date: '2026-11-05',
+            sharePriceOnDate: 428.00,
+            dueDate: '2028-03-31',
+            marginProfile: 'Standard',
+            clientSegment: 'Govt / PSU',
+            notes: '18-month execution window; LOA received',
+            status: 'Active'
+          },
+          {
+            id: 'evt_rvnl_2',
+            companyId: 'comp_rvnl',
+            type: 'Order Received',
+            description: 'MP Metro Phase-I Viaduct & Station Civil Package',
+            value: 380.00,
+            date: '2026-01-14',
+            sharePriceOnDate: 455.00,
+            dueDate: '2026-10-15',
+            marginProfile: 'Aggressive / Low Margin',
+            clientSegment: 'Govt / PSU',
+            notes: 'Right-of-way handover delayed; watching execution pace',
+            status: 'Active'
+          },
+          {
+            id: 'evt_rvnl_3',
+            companyId: 'comp_rvnl',
+            type: 'Order Executed',
+            description: 'Commissioned 42 km Broad Gauge Section (Central Railway)',
+            value: 590.00,
+            date: '2026-11-18',
+            sharePriceOnDate: 438.00,
+            dueDate: '',
+            marginProfile: 'Standard',
+            clientSegment: 'Govt / PSU',
+            notes: '100% completed & handed over to zonal railway',
+            status: 'Completed'
+          },
+          {
+            id: 'evt_suz_1',
+            companyId: 'comp_suzlon',
+            type: 'Order Received',
+            description: 'NTPC Green Energy — 402 MW S144 Wind Turbine Supply & 10-Yr O&M',
+            value: 1420.00,
+            date: '2026-11-08',
+            sharePriceOnDate: 61.50,
+            dueDate: '2027-09-30',
+            marginProfile: 'High Margin',
+            clientSegment: 'Govt / PSU',
+            notes: 'Nacelle manufacturing underway at Daman plant',
+            status: 'Active'
+          },
+          {
+            id: 'evt_suz_2',
+            companyId: 'comp_suzlon',
+            type: 'Order Executed',
+            description: 'Commissioned 180 MW C&I Hybrid Wind Site in Gujarat',
+            value: 740.00,
+            date: '2026-11-21',
+            sharePriceOnDate: 63.90,
+            dueDate: '',
+            marginProfile: 'High Margin',
+            clientSegment: 'Private Domestic',
+            notes: '100% grid synchronized & revenue recognized',
+            status: 'Completed'
+          },
+          {
+            id: 'evt_kpit_1',
+            companyId: 'comp_kpittech',
+            type: 'Order Received',
+            description: 'European Auto OEM — Next-Gen Autonomous Cockpit & Middleware TCV',
+            value: 980.00,
+            date: '2026-11-10',
+            sharePriceOnDate: 1375.00,
+            dueDate: '2027-12-31',
+            marginProfile: 'High Margin',
+            clientSegment: 'Export',
+            notes: 'Multi-year SDV platform ramp-up started',
+            status: 'Active'
+          },
+          {
+            id: 'evt_kpit_2',
+            companyId: 'comp_kpittech',
+            type: 'Order Executed',
+            description: 'Q2 SDV Architecture Milestone Sign-off (US EV Maker)',
+            value: 520.00,
+            date: '2026-11-24',
+            sharePriceOnDate: 1408.00,
+            dueDate: '',
+            marginProfile: 'High Margin',
+            clientSegment: 'Export',
+            notes: '100% milestone billed with zero margin dilution',
+            status: 'Completed'
+          }
+        ]
+      };
+
+      // ==================== 4. APP STATE ====================
+      var state = {
+        companies: [],
+        events: [],
+        activeTab: 'watchlist',
+        selectedSector: 'ALL',
+        logTypeFilter: 'ALL',
+        detailSubTab: 'orders',
+        expandedScoreIds: {},
+        lastWhatsAppText: ''
+      };
+
+      var searchDebounceTimer = null;
+      var searchAbortCtrl = null;
+
+      // ==================== 5. PERSISTENCE ====================
+      function loadState() {
+        var raw = safeStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.companies) && Array.isArray(parsed.events)) {
+              state.companies = parsed.companies.map(function (c) {
+                return Object.assign({}, c, {
+                  fundamentals: Object.assign({}, getDefaultFundamentals(), c.fundamentals || {})
+                });
+              });
+              state.events = parsed.events;
+              return;
+            }
+          } catch (e) {
+            // Fallback to sample data
+          }
+        }
+        state.companies = JSON.parse(JSON.stringify(SAMPLE_DATA.companies));
+        state.events = JSON.parse(JSON.stringify(SAMPLE_DATA.events));
+        saveState();
+      }
+
+      function saveState() {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify({
+          companies: state.companies,
+          events: state.events
+        }));
+        var badge = document.getElementById('storage-badge');
+        if (badge) {
+          var t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          badge.textContent = persistentStorageWorks ? ('Saved ' + t) : ('Session Active ' + t);
+        }
+      }
+
+      // ==================== 6. HEALTH SCORECARD & METRICS ENGINE ====================
+      function isEventOverdue(ev) {
+        if (ev.type !== 'Order Received' || ev.status === 'Converted' || !ev.dueDate) return false;
+        var today = new Date().toISOString().split('T')[0];
+        return ev.dueDate < today;
+      }
+
+      function calculateCompanyMetrics(comp) {
+        var f = Object.assign({}, getDefaultFundamentals(), comp.fundamentals || {});
+        var compEvents = state.events.filter(function (e) { return e.companyId === comp.id; });
+
+        var received = compEvents
+          .filter(function (e) { return e.type === 'Order Received'; })
+          .reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+
+        var executed = compEvents
+          .filter(function (e) { return e.type === 'Order Executed'; })
+          .reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+
+        var cancelled = compEvents
+          .filter(function (e) { return e.type === 'Order Cancelled'; })
+          .reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+
+        var totalBook = Math.max(0, (Number(comp.openingOrderBook) || 0) + received - cancelled);
+        var pendingBook = Math.max(0, totalBook - executed);
+        var execPct = totalBook > 0 ? Math.min(100, Math.round((executed / totalBook) * 100)) : 0;
+
+        // Book-to-Bill Ratio
+        var bookToBill = executed > 0 ? (received / executed) : (received > 0 ? 1.50 : 1.00);
+        var revCover = f.annualRevenue > 0 ? (pendingBook / f.annualRevenue) : null;
+
+        // Overdue & Margin Quality
+        var overdueList = compEvents.filter(isEventOverdue);
+        var aggressiveCount = compEvents.filter(function (e) {
+          return e.type === 'Order Received' && e.status !== 'Converted' && e.marginProfile === 'Aggressive / Low Margin';
+        }).length;
+
+        // 0-100 Health Score Calculation
+        var score = 62;
+        var drivers = [];
+        var alerts = [];
+
+        // A. Book-to-Bill
+        if (received === 0 && executed === 0) {
+          drivers.push({ label: 'Awaiting order inflow/execution logs', delta: 0, tone: 'neutral' });
+        } else if (bookToBill > 1.1) {
+          score += 14;
+          drivers.push({ label: 'Strong Book-to-Bill (' + bookToBill.toFixed(2) + 'x > 1.1x) — backlog growing', delta: 14, tone: 'good' });
+        } else if (bookToBill >= 0.9) {
+          score += 6;
+          drivers.push({ label: 'Balanced Book-to-Bill (' + bookToBill.toFixed(2) + 'x) — steady replenishment', delta: 6, tone: 'good' });
+        } else {
+          score -= 12;
+          drivers.push({ label: 'Shrinking Backlog: Book-to-Bill ' + bookToBill.toFixed(2) + 'x (< 0.9x)', delta: -12, tone: 'bad' });
+          alerts.push('Book-to-Bill ' + bookToBill.toFixed(2) + 'x');
+        }
+
+        // B. Order Timeliness & Margin Quality
+        if (overdueList.length > 0) {
+          var pen = Math.min(20, overdueList.length * 10);
+          score -= pen;
+          drivers.push({ label: overdueList.length + ' Overdue order(s) past completion deadline', delta: -pen, tone: 'bad' });
+          alerts.push(overdueList.length + ' Overdue Order(s)');
+        } else if (executed > 0) {
+          score += 6;
+          drivers.push({ label: 'On-time execution (0 overdue orders)', delta: 6, tone: 'good' });
+        }
+
+        if (aggressiveCount > 0) {
+          score -= 5;
+          drivers.push({ label: aggressiveCount + ' Aggressive/Low-Margin bid(s) in active book', delta: -5, tone: 'warn' });
+        }
+
+        // C. Operating Profit Margin & Trend
+        if (f.opmCurrent >= 15 && f.opmTrend === 'Expanding') {
+          score += 12;
+          drivers.push({ label: 'High & Expanding OPM (' + f.opmCurrent + '%)', delta: 12, tone: 'good' });
+        } else if (f.opmTrend === 'Expanding') {
+          score += 7;
+          drivers.push({ label: 'Expanding OPM (' + f.opmCurrent + '%)', delta: 7, tone: 'good' });
+        } else if (f.opmTrend === 'Contracting' || f.opmCurrent < 7) {
+          score -= 10;
+          drivers.push({ label: 'Thin/Contracting OPM (' + f.opmCurrent + '%, ' + f.opmTrend + ')', delta: -10, tone: 'bad' });
+          alerts.push('OPM ' + f.opmCurrent + '% (' + f.opmTrend + ')');
+        } else {
+          score += 2;
+          drivers.push({ label: 'Stable OPM (' + f.opmCurrent + '%)', delta: 2, tone: 'good' });
+        }
+
+        // D. Cash Conversion (OCF/PAT), Debtor Days & Debt/Equity
+        if (f.ocfToPat >= 0.85) {
+          score += 9;
+          drivers.push({ label: 'Strong Cash Conversion (OCF/PAT: ' + Number(f.ocfToPat).toFixed(2) + 'x)', delta: 9, tone: 'good' });
+        } else if (f.ocfToPat < 0.55) {
+          score -= 11;
+          drivers.push({ label: 'Weak Cash Conversion (OCF/PAT: ' + Number(f.ocfToPat).toFixed(2) + 'x)', delta: -11, tone: 'bad' });
+          alerts.push('Low OCF/PAT (' + Number(f.ocfToPat).toFixed(2) + 'x)');
+        } else {
+          score -= 3;
+          drivers.push({ label: 'Moderate Cash Conversion (OCF/PAT: ' + Number(f.ocfToPat).toFixed(2) + 'x)', delta: -3, tone: 'warn' });
+        }
+
+        if (f.debtorDays > 115) {
+          score -= 7;
+          drivers.push({ label: 'Stretched Receivables (' + f.debtorDays + ' debtor days)', delta: -7, tone: 'warn' });
+          alerts.push('High Debtor Days (' + f.debtorDays + 'd)');
+        }
+
+        if (f.debtToEquity > 1.0) {
+          score -= 7;
+          drivers.push({ label: 'High Leverage (Debt/Equity: ' + Number(f.debtToEquity).toFixed(2) + 'x)', delta: -7, tone: 'bad' });
+          alerts.push('Debt/Equity ' + Number(f.debtToEquity).toFixed(2) + 'x');
+        }
+
+        // E. Governance & Institutional Signals
+        if (cancelled > 0) {
+          score -= 10;
+          drivers.push({ label: 'Order Cancellations: ₹' + formatCr(cancelled) + ' Cr', delta: -10, tone: 'bad' });
+          alerts.push('Order Cancelled');
+        }
+        if (f.promoterPledgeHigh) {
+          score -= 14;
+          drivers.push({ label: 'Red Flag: Promoter Share Pledge Elevated', delta: -14, tone: 'bad' });
+          alerts.push('Promoter Pledge Flag');
+        }
+        if (f.mgmtAuditorAlert) {
+          score -= 15;
+          drivers.push({ label: 'Red Flag: Key Mgmt / Auditor Exit', delta: -15, tone: 'bad' });
+          alerts.push('Mgmt/Auditor Alert');
+        }
+        if (f.fiiDiiBuying) {
+          score += 5;
+          drivers.push({ label: 'Positive FII / DII Institutional Accumulation', delta: 5, tone: 'good' });
+        }
+
+        score = Math.max(5, Math.min(100, Math.round(score)));
+
+        var healthLabel = 'On Track';
+        var healthPillClass = 'health-green';
+        var dotClass = 'dot-green';
+        if (score < 50) {
+          healthLabel = 'Underperforming';
+          healthPillClass = 'health-red';
+          dotClass = 'dot-red';
+        } else if (score < 75) {
+          healthLabel = 'Watch Closely';
+          healthPillClass = 'health-amber';
+          dotClass = 'dot-amber';
+        }
+
+        var delta = comp.currentPrice - (comp.prevClose || comp.currentPrice);
+        var deltaPct = comp.prevClose > 0 ? (delta / comp.prevClose) * 100 : 0;
+
+        return {
+          received: received,
+          executed: executed,
+          cancelled: cancelled,
+          totalBook: totalBook,
+          pendingBook: pendingBook,
+          execPct: execPct,
+          bookToBill: bookToBill,
+          revCover: revCover,
+          overdueList: overdueList,
+          score: score,
+          healthLabel: healthLabel,
+          healthPillClass: healthPillClass,
+          dotClass: dotClass,
+          drivers: drivers,
+          alerts: alerts,
+          fundamentals: f,
+          deltaPct: deltaPct
+        };
+      }
+
+      // ==================== 7. INSTANT + NON-BLOCKING INTERNET STOCK SEARCH ====================
+      function handleStockSearchInput(rawQuery) {
+        var q = (rawQuery || '').trim();
+        var dropdown = document.getElementById('add-stock-dropdown');
+        var statusEl = document.getElementById('web-search-status');
+
+        if (!q) {
+          dropdown.classList.add('hidden');
+          dropdown.innerHTML = '';
+          statusEl.textContent = '';
+          return;
+        }
+
+        var lower = q.toLowerCase();
+        var localMatches = STOCK_DIRECTORY.filter(function (item) {
+          return item.ticker.toLowerCase().indexOf(lower) !== -1 ||
+                 item.name.toLowerCase().indexOf(lower) !== -1 ||
+                 item.sector.toLowerCase().indexOf(lower) !== -1;
+        }).slice(0, 12);
+
+        renderSearchDropdown(localMatches, q);
+
+        // Non-blocking background Yahoo Finance autocomplete with strict 2.5s timeout
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        if (q.length >= 2) {
+          statusEl.textContent = 'Searching NSE/BSE...';
+          searchDebounceTimer = setTimeout(function () {
+            fetchRemoteStocks(q, localMatches);
+          }, 300);
+        } else {
+          statusEl.textContent = '';
+        }
+      }
+
+      function fetchRemoteStocks(query, existingMatches) {
+        var statusEl = document.getElementById('web-search-status');
+        if (searchAbortCtrl) {
+          try { searchAbortCtrl.abort(); } catch (e) {}
+        }
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        searchAbortCtrl = controller;
+        var timeoutId = setTimeout(function () {
+          if (controller) {
+            try { controller.abort(); } catch (e) {}
+          }
+        }, 2500);
+
+        var url = 'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(query) + '&quotesCount=8&newsCount=0';
+        var proxiedUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url);
+
+        fetch(proxiedUrl, controller ? { signal: controller.signal } : {})
+          .then(function (res) {
+            clearTimeout(timeoutId);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            statusEl.textContent = '';
+            var quotes = (data && Array.isArray(data.quotes)) ? data.quotes : [];
+            var seen = {};
+            var merged = existingMatches.slice();
+            merged.forEach(function (m) { seen[m.ticker] = true; });
+
+            quotes.forEach(function (qt) {
+              if (!qt.symbol) return;
+              var sym = qt.symbol.toUpperCase();
+              var isNS = sym.endsWith('.NS');
+              var isBO = sym.endsWith('.BO');
+              if (!isNS && !isBO) return;
+              var cleanTicker = sym.replace(/\.(NS|BO)$/, '');
+              if (seen[cleanTicker]) return;
+              seen[cleanTicker] = true;
+              merged.push({
+                ticker: cleanTicker,
+                name: qt.longname || qt.shortname || cleanTicker,
+                exchange: isBO ? 'BSE' : 'NSE',
+                sector: qt.sector || 'Listed Equity',
+                refPrice: 0,
+                yahooSymbol: sym
+              });
+            });
+
+            var currentVal = (document.getElementById('add-stock-search').value || '').trim();
+            if (currentVal.toLowerCase() === query.toLowerCase()) {
+              renderSearchDropdown(merged.slice(0, 14), currentVal);
+            }
+          })
+          .catch(function () {
+            clearTimeout(timeoutId);
+            statusEl.textContent = '';
+          });
+      }
+
+      function renderSearchDropdown(items, rawQuery) {
+        var dropdown = document.getElementById('add-stock-dropdown');
+        var html = items.map(function (item, idx) {
+          var priceTag = item.refPrice > 0 ? ('₹' + formatINR(item.refPrice)) : 'Enter Price';
+          return '<button type="button" class="autocomplete-item" data-action="pick-stock-result" data-idx="' + idx + '">' +
+            '<div style="min-width:0;">' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<span class="mono" style="font-weight:800;font-size:12px;">' + escapeHtml(item.ticker) + '</span>' +
+                '<span class="exch-badge">' + escapeHtml(item.exchange) + '</span>' +
+                '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(item.sector) + '</span>' +
+              '</div>' +
+              '<div style="font-size:12px;font-weight:600;color:var(--text-main);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(item.name) + '</div>' +
+            '</div>' +
+            '<div class="mono" style="font-size:12px;font-weight:800;color:var(--primary);flex-shrink:0;">' + priceTag + '</div>' +
+          '</button>';
+        }).join('');
+
+        // Always provide one-tap Custom Stock fallback at the bottom
+        html += '<button type="button" class="autocomplete-item" style="background:#f8fafc;" data-action="pick-custom-stock">' +
+          '<span style="font-size:12px;font-weight:800;color:var(--green);">+ Add "' + escapeHtml(rawQuery) + '" as Custom Stock</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);">Manual Entry</span>' +
+        '</button>';
+
+        dropdown._currentResults = items;
+        dropdown._rawQuery = rawQuery;
+        dropdown.innerHTML = html;
+        dropdown.classList.remove('hidden');
+      }
+
+      function applySelectedSearchResult(item) {
+        document.getElementById('add-comp-name').value = item.name;
+        document.getElementById('add-ticker').value = item.ticker;
+        document.getElementById('add-exchange').value = item.exchange || 'NSE';
+        document.getElementById('add-sector').value = item.sector || 'Listed Equity';
+        document.getElementById('add-yahoo-sym').value = item.yahooSymbol || (item.ticker + '.NS');
+        if (item.refPrice > 0) {
+          document.getElementById('add-price').value = item.refPrice;
+          document.getElementById('add-prev-close').value = item.refPrice;
+        } else {
+          document.getElementById('add-price').value = '';
+          document.getElementById('add-prev-close').value = '';
+        }
+        document.getElementById('add-stock-dropdown').classList.add('hidden');
+        showToast('Selected ' + item.ticker + ' (' + item.exchange + ')');
+      }
+
+      function syncLiveWatchlistPrices() {
+        if (state.companies.length === 0) return;
+        showToast('Syncing live quotes...');
+        var updatedCount = 0;
+
+        var requests = state.companies.map(function (comp) {
+          var sym = comp.yahooSymbol || (comp.ticker + (comp.exchange === 'BSE' ? '.BO' : '.NS'));
+          var target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=1d';
+          var proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target);
+
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+          }, 3000);
+
+          return fetch(proxy, ctrl ? { signal: ctrl.signal } : {})
+            .then(function (r) { clearTimeout(timer); return r.json(); })
+            .then(function (json) {
+              var meta = json && json.chart && json.chart.result && json.chart.result[0] && json.chart.result[0].meta;
+              if (meta && meta.regularMarketPrice > 0) {
+                comp.prevClose = meta.chartPreviousClose || comp.currentPrice;
+                comp.currentPrice = Number(meta.regularMarketPrice.toFixed(2));
+                updatedCount++;
+              }
+            })
+            .catch(function () { clearTimeout(timer); });
+        });
+
+        Promise.all(requests).then(function () {
+          saveState();
+          renderAll();
+          if (updatedCount > 0) {
+            showToast('Updated live prices for ' + updatedCount + ' stock(s).');
+          } else {
+            showToast('Market feed offline in sandbox — tap pencil icon on any card to edit price.');
+          }
+        });
+      }
+
+      // ==================== 8. RENDER WATCHLIST ====================
+      function renderSectorPills() {
+        var row = document.getElementById('sector-pills-row');
+        var sectors = ['ALL'];
+        state.companies.forEach(function (c) {
+          if (c.sector && sectors.indexOf(c.sector) === -1) sectors.push(c.sector);
+        });
+
+        row.innerHTML = sectors.map(function (sec) {
+          var active = state.selectedSector === sec ? ' active' : '';
+          var label = sec === 'ALL' ? 'All Sectors' : escapeHtml(sec);
+          return '<button type="button" class="chip' + active + '" data-action="select-sector" data-sector="' + escapeHtml(sec) + '">' + label + '</button>';
+        }).join('');
+      }
+
+      function renderWatchlist() {
+        renderSectorPills();
+
+        var totalPending = 0;
+        var totalExecuted = 0;
+        state.companies.forEach(function (c) {
+          var m = calculateCompanyMetrics(c);
+          totalPending += m.pendingBook;
+          totalExecuted += m.executed;
+        });
+
+        document.getElementById('kpi-companies').textContent = state.companies.length;
+        document.getElementById('kpi-pending').textContent = '₹' + formatCr(totalPending) + ' Cr';
+        document.getElementById('kpi-executed').textContent = '₹' + formatCr(totalExecuted) + ' Cr';
+
+        var q = (document.getElementById('watchlist-search-input').value || '').toLowerCase().trim();
+        var list = state.companies.filter(function (c) {
+          var matchSec = state.selectedSector === 'ALL' || c.sector === state.selectedSector;
+          var matchQ = !q ||
+            c.name.toLowerCase().indexOf(q) !== -1 ||
+            c.ticker.toLowerCase().indexOf(q) !== -1 ||
+            (c.sector || '').toLowerCase().indexOf(q) !== -1;
+          return matchSec && matchQ;
+        });
+
+        var container = document.getElementById('watchlist-list');
+        if (list.length === 0) {
+          container.innerHTML = '<div class="card" style="text-align:center;padding:32px 16px;">' +
+            '<div style="font-weight:800;font-size:14px;">No matching companies</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);margin:4px 0 12px;">Add an NSE or BSE stock to track its orders & health score.</div>' +
+            '<button type="button" class="btn btn-dark" data-action="open-add-stock">+ Add Stock Now</button>' +
+          '</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(function (comp) {
+          var m = calculateCompanyMetrics(comp);
+          var isUp = m.deltaPct >= 0;
+          var pctClass = isUp ? 'pct-up' : 'pct-down';
+          var sign = isUp ? '+' : '';
+          var isExpanded = !!state.expandedScoreIds[comp.id];
+
+          var driversHtml = m.drivers.map(function (d) {
+            var color = d.tone === 'good' ? 'var(--green)' : d.tone === 'bad' ? 'var(--red)' : 'var(--amber)';
+            var pts = d.delta > 0 ? ('+' + d.delta) : String(d.delta);
+            return '<li class="driver-item">' +
+              '<span style="color:#334155;">• ' + escapeHtml(d.label) + '</span>' +
+              '<span class="mono" style="font-weight:800;color:' + color + ';flex-shrink:0;">' + pts + '</span>' +
+            '</li>';
+          }).join('');
+
+          return '<article class="stock-card">' +
+            '<div class="stock-card-top">' +
+              '<div class="stock-meta-left" data-action="open-detail" data-id="' + comp.id + '" style="cursor:pointer;">' +
+                '<div class="tag-row">' +
+                  '<span class="ticker-badge">' + escapeHtml(comp.ticker) + '</span>' +
+                  '<span class="exch-badge">' + escapeHtml(comp.exchange || 'NSE') + '</span>' +
+                  '<button type="button" class="health-pill ' + m.healthPillClass + '" data-action="toggle-score" data-id="' + comp.id + '">' +
+                    '<span class="dot ' + m.dotClass + '"></span>' +
+                    '<span>' + m.score + '/100 • ' + m.healthLabel + '</span>' +
+                    '<span style="text-decoration:underline;margin-left:2px;">' + (isExpanded ? 'Hide' : 'Breakdown') + '</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="stock-name">' + escapeHtml(comp.name) + '</div>' +
+                '<div class="stock-sub-line">' +
+                  '<span>' + escapeHtml(comp.sector || 'Listed Equity') + '</span>' +
+                  '<span>•</span>' +
+                  '<span class="mono" style="font-weight:700;color:' + (m.bookToBill >= 1 ? 'var(--green)' : 'var(--red)') + ';">B2B: ' + m.bookToBill.toFixed(2) + 'x</span>' +
+                  (m.overdueList.length > 0 ? '<span class="overdue-tag">' + m.overdueList.length + ' OVERDUE</span>' : '') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="stock-price-right">' +
+                '<div class="price-row">' +
+                  '<span class="price-val">₹' + formatINR(comp.currentPrice) + '</span>' +
+                  '<button type="button" class="icon-btn-mini" data-action="open-edit-price" data-id="' + comp.id + '" title="Edit Price">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
+                      '<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>' +
+                    '</svg>' +
+                  '</button>' +
+                '</div>' +
+                '<span class="pct-pill ' + pctClass + '">' + sign + m.deltaPct.toFixed(2) + '%</span>' +
+              '</div>' +
+            '</div>' +
+
+            (isExpanded ? (
+              '<div class="score-breakdown-box">' +
+                '<div class="score-breakdown-head">' +
+                  '<span>Health Score Breakdown (' + m.score + '/100)</span>' +
+                  '<span style="color:var(--primary);">OPM: ' + m.fundamentals.opmCurrent + '% | OCF/PAT: ' + Number(m.fundamentals.ocfToPat).toFixed(2) + 'x</span>' +
+                '</div>' +
+                '<ul class="driver-list">' + driversHtml + '</ul>' +
+              '</div>'
+            ) : '') +
+
+            '<div class="order-mini-grid" data-action="open-detail" data-id="' + comp.id + '" style="cursor:pointer;">' +
+              '<div class="order-mini-box omb-green">' +
+                '<div class="omb-label" style="color:#065f46;">Received</div>' +
+                '<div class="omb-val text-green">₹' + formatCr(m.received) + ' Cr</div>' +
+              '</div>' +
+              '<div class="order-mini-box omb-blue">' +
+                '<div class="omb-label" style="color:#1e40af;">Executed</div>' +
+                '<div class="omb-val text-blue">₹' + formatCr(m.executed) + ' Cr</div>' +
+              '</div>' +
+              '<div class="order-mini-box omb-amber">' +
+                '<div class="omb-label" style="color:#92400e;">Pending Book</div>' +
+                '<div class="omb-val text-amber">₹' + formatCr(m.pendingBook) + ' Cr</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="progress-track">' +
+              '<div class="progress-fill-exec" style="width:' + m.execPct + '%;"></div>' +
+              '<div class="progress-fill-pend" style="width:' + (100 - m.execPct) + '%;"></div>' +
+            '</div>' +
+
+            '<div class="card-footer-actions">' +
+              '<span style="color:var(--text-muted);">Execution: <strong>' + m.execPct + '%</strong>' + (m.revCover ? ' • <strong>' + m.revCover.toFixed(1) + 'x</strong> Rev Cover' : '') + '</span>' +
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<button type="button" style="font-weight:800;color:var(--green);" data-action="open-log-event" data-id="' + comp.id + '">+ Log Order</button>' +
+                '<button type="button" style="font-weight:800;color:var(--primary);" data-action="open-detail" data-id="' + comp.id + '">Details & Health →</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      // ==================== 9. RENDER ORDER LOG ====================
+      function renderOrderLog() {
+        var compFilter = document.getElementById('log-company-filter').value || 'ALL';
+        var container = document.getElementById('orderlog-list');
+
+        var events = state.events.slice().sort(function (a, b) {
+          return new Date(b.date) - new Date(a.date);
+        }).filter(function (ev) {
+          var okType = state.logTypeFilter === 'ALL' || ev.type === state.logTypeFilter;
+          var okComp = compFilter === 'ALL' || ev.companyId === compFilter;
+          return okType && okComp;
+        });
+
+        if (events.length === 0) {
+          container.innerHTML = '<div class="card" style="text-align:center;padding:30px 16px;">' +
+            '<div style="font-weight:800;font-size:14px;">No order events found</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Tap "+ Log Event" to record an order received or executed.</div>' +
+          '</div>';
+          return;
+        }
+
+        container.innerHTML = events.map(function (ev) {
+          var comp = state.companies.find(function (c) { return c.id === ev.companyId; }) || {
+            ticker: 'N/A',
+            currentPrice: ev.sharePriceOnDate
+          };
+          var overdue = isEventOverdue(ev);
+          var movePct = ev.sharePriceOnDate > 0
+            ? ((comp.currentPrice - ev.sharePriceOnDate) / ev.sharePriceOnDate) * 100
+            : 0;
+
+          var typeClass = 'et-guidance';
+          if (ev.type === 'Order Received') typeClass = 'et-received';
+          else if (ev.type === 'Order Executed') typeClass = 'et-executed';
+          else if (ev.type === 'Order Cancelled') typeClass = 'et-cancelled';
+
+          var canMarkExecuted = ev.type === 'Order Received' && ev.status !== 'Converted';
+
+          return '<div class="event-card' + (overdue ? ' overdue' : '') + '">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span class="event-type-badge ' + typeClass + '">' + escapeHtml(ev.type) + '</span>' +
+                '<span class="mono" style="font-weight:800;font-size:12px;">' + escapeHtml(comp.ticker) + '</span>' +
+                (overdue ? '<span class="overdue-tag">OVERDUE (Due ' + escapeHtml(ev.dueDate) + ')</span>' : '') +
+              '</div>' +
+              '<span class="mono" style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ev.date) + '</span>' +
+            '</div>' +
+
+            '<div style="font-size:14px;font-weight:700;">' + escapeHtml(ev.description) + '</div>' +
+
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);">' +
+              '<span>Margin: <strong>' + escapeHtml(ev.marginProfile || 'Standard') + '</strong></span>' +
+              '<span>•</span>' +
+              '<span>Segment: <strong>' + escapeHtml(ev.clientSegment || 'Govt / PSU') + '</strong></span>' +
+              (ev.dueDate && !overdue ? '<span>• Target: <span class="mono">' + escapeHtml(ev.dueDate) + '</span></span>' : '') +
+            '</div>' +
+
+            '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:12px;">' +
+              '<div>Value: <strong class="mono">₹' + formatCr(ev.value) + ' Cr</strong></div>' +
+              '<div class="mono" style="font-size:11px;color:var(--text-muted);">' +
+                'Event Price: ₹' + formatINR(ev.sharePriceOnDate) +
+                ' <strong style="color:' + (movePct >= 0 ? 'var(--green)' : 'var(--red)') + ';">(' + (movePct >= 0 ? '+' : '') + movePct.toFixed(1) + '%)</strong>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<span style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ev.notes || '') + '</span>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                (canMarkExecuted ? '<button type="button" class="btn btn-primary btn-sm" data-action="mark-executed" data-id="' + ev.id + '">✓ Mark Executed</button>' : '') +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-event" data-id="' + ev.id + '">Delete</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // ==================== 10. COMPANY DETAIL MODAL (2 SUB-TABS) ====================
+      function openCompanyDetail(compId, tabOverride) {
+        var comp = state.companies.find(function (c) { return c.id === compId; });
+        if (!comp) return;
+        if (tabOverride) state.detailSubTab = tabOverride;
+
+        var m = calculateCompanyMetrics(comp);
+        var f = m.fundamentals;
+        var compEvents = state.events
+          .filter(function (e) { return e.companyId === comp.id; })
+          .sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+
+        var isOrders = state.detailSubTab === 'orders';
+        var panel = document.getElementById('company-detail-content');
+
+        var tabBodyHtml = '';
+        if (isOrders) {
+          var ordersListHtml = compEvents.length === 0
+            ? '<div style="text-align:center;padding:24px;font-size:12px;color:var(--text-muted);">No orders logged yet for ' + escapeHtml(comp.ticker) + '.</div>'
+            : compEvents.map(function (ev) {
+                var overdue = isEventOverdue(ev);
+                var canExec = ev.type === 'Order Received' && ev.status !== 'Converted';
+                return '<div style="padding:11px;border:1px solid ' + (overdue ? '#fca5a5' : 'var(--border)') + ';background:' + (overdue ? '#fffafa' : 'var(--bg-subtle)') + ';border-radius:12px;display:flex;flex-direction:column;gap:5px;">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                      '<strong style="font-size:11px;color:' + (ev.type === 'Order Received' ? 'var(--green)' : ev.type === 'Order Executed' ? 'var(--primary)' : 'var(--red)') + ';">' + escapeHtml(ev.type) + '</strong>' +
+                      (overdue ? '<span class="overdue-tag">OVERDUE</span>' : '') +
+                    '</div>' +
+                    '<span class="mono" style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ev.date) + '</span>' +
+                  '</div>' +
+                  '<div style="font-size:13px;font-weight:700;">' + escapeHtml(ev.description) + '</div>' +
+                  '<div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ev.marginProfile || 'Standard') + ' • ' + escapeHtml(ev.clientSegment || 'Domestic') + (ev.dueDate ? ' • Due: ' + escapeHtml(ev.dueDate) : '') + '</div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;font-size:12px;">' +
+                    '<strong class="mono">₹' + formatCr(ev.value) + ' Cr</strong>' +
+                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                      (canExec ? '<button type="button" class="btn btn-primary btn-sm" data-action="detail-mark-executed" data-id="' + ev.id + '" data-comp="' + comp.id + '">✓ Mark Executed</button>' : '') +
+                      '<button type="button" class="btn btn-danger-soft btn-sm" data-action="detail-delete-event" data-id="' + ev.id + '" data-comp="' + comp.id + '">Delete</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('');
+
+          tabBodyHtml = '<div style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<strong style="font-size:12px;text-transform:uppercase;color:var(--text-muted);">Chronological Order Timeline</strong>' +
+              '<button type="button" class="btn btn-green btn-sm" data-action="detail-add-order" data-id="' + comp.id + '">+ Log Order</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">' + ordersListHtml + '</div>' +
+          '</div>';
+        } else {
+          var driversListHtml = m.drivers.map(function (d) {
+            var c = d.tone === 'good' ? 'var(--green)' : d.tone === 'bad' ? 'var(--red)' : 'var(--amber)';
+            return '<li class="driver-item"><span>• ' + escapeHtml(d.label) + '</span><strong class="mono" style="color:' + c + ';">' + (d.delta > 0 ? '+' + d.delta : d.delta) + '</strong></li>';
+          }).join('');
+
+          tabBodyHtml = '<form id="form-save-fundamentals" data-comp="' + comp.id + '" style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div class="score-breakdown-box">' +
+              '<div class="score-breakdown-head"><span>Live Health Diagnostic</span><span>' + m.score + '/100 (' + m.healthLabel + ')</span></div>' +
+              '<ul class="driver-list">' + driversListHtml + '</ul>' +
+            '</div>' +
+
+            '<div style="background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:8px;">' +
+              '<div style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;">Pinned Investment Thesis & Exit Guardrail</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-thesis">Investment Thesis (Why I Track)</label>' +
+                '<textarea id="fund-thesis" class="textarea-field" rows="2" placeholder="Why is this company in your watchlist?">' + escapeHtml(f.thesis) + '</textarea>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-exit" style="color:var(--red);">Exit Trigger Rule (When to Exit)</label>' +
+                '<input type="text" id="fund-exit" class="input-field" value="' + escapeHtml(f.exitTrigger) + '" placeholder="e.g., Exit if OPM falls below 10% or B2B < 0.8x" />' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="form-grid-3">' +
+              '<div>' +
+                '<label class="field-label" for="fund-rev">Annual Rev (₹ Cr)</label>' +
+                '<input type="number" step="1" min="0" id="fund-rev" class="input-field mono" value="' + f.annualRevenue + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-opm">OPM (%)</label>' +
+                '<input type="number" step="0.1" id="fund-opm" class="input-field mono" value="' + f.opmCurrent + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-opm-trend">OPM Trend</label>' +
+                '<select id="fund-opm-trend" class="select-field">' +
+                  '<option value="Expanding"' + (f.opmTrend === 'Expanding' ? ' selected' : '') + '>Expanding</option>' +
+                  '<option value="Stable"' + (f.opmTrend === 'Stable' ? ' selected' : '') + '>Stable</option>' +
+                  '<option value="Contracting"' + (f.opmTrend === 'Contracting' ? ' selected' : '') + '>Contracting</option>' +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-ocf">OCF / PAT Ratio</label>' +
+                '<input type="number" step="0.05" id="fund-ocf" class="input-field mono" value="' + f.ocfToPat + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-debtor">Debtor Days</label>' +
+                '<input type="number" step="1" min="0" id="fund-debtor" class="input-field mono" value="' + f.debtorDays + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fund-de">Debt / Equity</label>' +
+                '<input type="number" step="0.05" min="0" id="fund-de" class="input-field mono" value="' + f.debtToEquity + '" />' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">' +
+              '<div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;">Governance & Institutional Signals</div>' +
+              '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;">' +
+                '<input type="checkbox" id="fund-fii"' + (f.fiiDiiBuying ? ' checked' : '') + ' />' +
+                '<span>FII / DII Institutional Buying Trend (Positive)</span>' +
+              '</label>' +
+              '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--red);">' +
+                '<input type="checkbox" id="fund-pledge"' + (f.promoterPledgeHigh ? ' checked' : '') + ' />' +
+                '<span>High / Increasing Promoter Share Pledge (Red Flag)</span>' +
+              '</label>' +
+              '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--red);">' +
+                '<input type="checkbox" id="fund-mgmt"' + (f.mgmtAuditorAlert ? ' checked' : '') + ' />' +
+                '<span>Key Management / Auditor Resignation Alert (Red Flag)</span>' +
+              '</label>' +
+            '</div>' +
+
+            '<button type="submit" class="btn btn-primary btn-full">Save Fundamentals & Update Health Score</button>' +
+          '</form>';
+        }
+
+        panel.innerHTML = '<div class="modal-header">' +
+            '<div>' +
+              '<div class="tag-row">' +
+                '<span class="ticker-badge">' + escapeHtml(comp.ticker) + '</span>' +
+                '<span class="health-pill ' + m.healthPillClass + '"><span class="dot ' + m.dotClass + '"></span>' + m.score + '/100 • ' + m.healthLabel + '</span>' +
+              '</div>' +
+              '<div class="modal-title" style="margin-top:4px;">' + escapeHtml(comp.name) + '</div>' +
+            '</div>' +
+            '<button type="button" class="icon-btn-mini" data-action="close-modal" data-modal="modal-company-detail">✕</button>' +
+          '</div>' +
+
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">' +
+            '<div class="order-mini-box omb-green"><div class="omb-label" style="color:#065f46;">Received</div><div class="omb-val text-green">₹' + formatCr(m.received) + '</div></div>' +
+            '<div class="order-mini-box omb-blue"><div class="omb-label" style="color:#1e40af;">Executed</div><div class="omb-val text-blue">₹' + formatCr(m.executed) + '</div></div>' +
+            '<div class="order-mini-box omb-amber"><div class="omb-label" style="color:#92400e;">Pending</div><div class="omb-val text-amber">₹' + formatCr(m.pendingBook) + '</div></div>' +
+            '<div class="order-mini-box" style="background:#f1f5f9;border:1px solid var(--border);"><div class="omb-label">Book/Bill</div><div class="omb-val">' + m.bookToBill.toFixed(2) + 'x</div></div>' +
+          '</div>' +
+
+          '<div class="segmented-tabs">' +
+            '<button type="button" class="seg-tab' + (isOrders ? ' active' : '') + '" data-action="switch-detail-tab" data-id="' + comp.id + '" data-subtab="orders">Order Book & Timeline (' + compEvents.length + ')</button>' +
+            '<button type="button" class="seg-tab' + (!isOrders ? ' active' : '') + '" data-action="switch-detail-tab" data-id="' + comp.id + '" data-subtab="health">Health, Fundamentals & Thesis</button>' +
+          '</div>' +
+
+          tabBodyHtml +
+
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #f1f5f9;">' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-company" data-id="' + comp.id + '">Remove Company</button>' +
+            '<button type="button" class="btn btn-dark btn-sm" data-action="close-modal" data-modal="modal-company-detail">Done</button>' +
+          '</div>';
+
+        document.getElementById('modal-company-detail').classList.remove('hidden');
+      }
+
+      // ==================== 11. ONE-CLICK REPORT GENERATOR ====================
+      function generateExecutiveReport() {
+        var scope = document.getElementById('report-scope').value;
+        var period = document.getElementById('report-period').value;
+        var notes = (document.getElementById('report-notes').value || '').trim();
+
+        var targets = scope === 'ALL'
+          ? state.companies
+          : state.companies.filter(function (c) { return c.id === scope; });
+
+        if (targets.length === 0) {
+          showToast('Add a company to your watchlist first.');
+          return;
+        }
+
+        var idSet = {};
+        targets.forEach(function (c) { idSet[c.id] = true; });
+        var now = new Date();
+
+        var events = state.events.filter(function (ev) {
+          if (!idSet[ev.companyId]) return false;
+          if (period === 'ALL') return true;
+          var diffDays = (now - new Date(ev.date)) / (1000 * 60 * 60 * 24);
+          return diffDays <= Number(period);
+        }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
+
+        var receivedRows = events.filter(function (e) { return e.type === 'Order Received'; });
+        var executedRows = events.filter(function (e) { return e.type === 'Order Executed'; });
+
+        var periodReceived = receivedRows.reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+        var periodExecuted = executedRows.reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+
+        var netPending = 0;
+        var avgScore = 0;
+        var allAlerts = [];
+
+        targets.forEach(function (c) {
+          var m = calculateCompanyMetrics(c);
+          netPending += m.pendingBook;
+          avgScore += m.score;
+          m.alerts.forEach(function (a) {
+            allAlerts.push(c.ticker + ': ' + a);
+          });
+        });
+        avgScore = Math.round(avgScore / targets.length);
+
+        var periodText = period === 'ALL' ? 'All Time' : ('Last ' + period + ' Days');
+        var scopeText = scope === 'ALL'
+          ? ('Watchlist Portfolio (' + targets.length + ' Companies)')
+          : (targets[0].name + ' (' + targets[0].ticker + ')');
+
+        var reportEl = document.getElementById('printable-report');
+        reportEl.innerHTML =
+          '<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid var(--bg-navy);padding-bottom:12px;">' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span class="ticker-badge" style="background:var(--bg-navy);color:#fff;">ORDERPULSE EXECUTIVE REPORT</span>' +
+                '<span class="mono" style="font-size:11px;color:var(--text-muted);">' + now.toLocaleDateString('en-IN') + '</span>' +
+              '</div>' +
+              '<h2 style="font-size:18px;font-weight:800;margin-top:6px;">' + escapeHtml(scopeText) + '</h2>' +
+              '<div style="font-size:12px;color:var(--text-muted);">Timeframe: <strong>' + periodText + '</strong></div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);">Avg Health Score</div>' +
+              '<div class="mono" style="font-size:22px;font-weight:800;color:' + (avgScore >= 75 ? 'var(--green)' : avgScore >= 50 ? 'var(--amber)' : 'var(--red)') + ';">' + avgScore + '/100</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">' +
+            '<div class="order-mini-box omb-green"><div class="omb-label" style="color:#065f46;">Period Orders Received</div><div class="omb-val text-green" style="font-size:16px;">₹' + formatCr(periodReceived) + ' Cr</div></div>' +
+            '<div class="order-mini-box omb-blue"><div class="omb-label" style="color:#1e40af;">Period Orders Executed</div><div class="omb-val text-blue" style="font-size:16px;">₹' + formatCr(periodExecuted) + ' Cr</div></div>' +
+            '<div class="order-mini-box omb-amber"><div class="omb-label" style="color:#92400e;">Net Pending Order Book</div><div class="omb-val text-amber" style="font-size:16px;">₹' + formatCr(netPending) + ' Cr</div></div>' +
+            '<div class="order-mini-box" style="background:' + (allAlerts.length > 0 ? 'var(--red-bg)' : 'var(--bg-subtle)') + ';border:1px solid ' + (allAlerts.length > 0 ? 'var(--red-border)' : 'var(--border)') + ';"><div class="omb-label">Active Red Flags / Delays</div><div class="omb-val ' + (allAlerts.length > 0 ? 'text-red' : '') + '" style="font-size:16px;">' + allAlerts.length + ' Alert(s)</div></div>' +
+          '</div>' +
+
+          (allAlerts.length > 0 ? (
+            '<div style="background:var(--red-bg);border:1px solid var(--red-border);border-radius:10px;padding:10px 12px;font-size:12px;color:#991b1b;">' +
+              '<strong>Attention Required:</strong> ' + escapeHtml(allAlerts.join(' | ')) +
+            '</div>'
+          ) : '') +
+
+          (notes ? (
+            '<div style="background:var(--primary-bg);border-left:4px solid var(--primary);border-radius:8px;padding:10px 12px;font-size:12px;">' +
+              '<strong>Analyst Note:</strong> ' + escapeHtml(notes) +
+            '</div>'
+          ) : '') +
+
+          '<div>' +
+            '<div style="font-size:12px;font-weight:800;text-transform:uppercase;margin-bottom:6px;">1. Company Health Scorecards & Order Book</div>' +
+            '<div class="table-wrap"><table class="report-table">' +
+              '<thead><tr><th>Company</th><th>Health Score</th><th class="text-right">B2B / OPM / OCF</th><th class="text-right">Pending Book</th></tr></thead>' +
+              '<tbody>' + targets.map(function (c) {
+                var m = calculateCompanyMetrics(c);
+                return '<tr>' +
+                  '<td><strong>' + escapeHtml(c.ticker) + '</strong> — ' + escapeHtml(c.name) + '<div class="mono" style="font-size:11px;color:var(--text-muted);">₹' + formatINR(c.currentPrice) + '</div></td>' +
+                  '<td><span class="health-pill ' + m.healthPillClass + '">' + m.score + '/100 • ' + m.healthLabel + '</span></td>' +
+                  '<td class="text-right mono">B2B: <strong>' + m.bookToBill.toFixed(2) + 'x</strong><div style="font-size:11px;color:var(--text-muted);">OPM ' + m.fundamentals.opmCurrent + '% | OCF ' + Number(m.fundamentals.ocfToPat).toFixed(2) + 'x</div></td>' +
+                  '<td class="text-right mono text-amber"><strong>₹' + formatCr(m.pendingBook) + ' Cr</strong></td>' +
+                '</tr>';
+              }).join('') + '</tbody>' +
+            '</table></div>' +
+          '</div>' +
+
+          '<div>' +
+            '<div style="font-size:12px;font-weight:800;text-transform:uppercase;margin-bottom:6px;">2. Investment Thesis & Exit Triggers</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' + targets.map(function (c) {
+              var f = c.fundamentals || getDefaultFundamentals();
+              return '<div style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle);font-size:12px;">' +
+                '<strong>' + escapeHtml(c.ticker) + ':</strong> ' + escapeHtml(f.thesis || 'No thesis recorded') +
+                '<div style="color:var(--red);margin-top:3px;"><strong>Exit Rule:</strong> ' + escapeHtml(f.exitTrigger || 'Not set') + '</div>' +
+              '</div>';
+            }).join('') + '</div>' +
+          '</div>' +
+
+          '<div>' +
+            '<div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#065f46;margin-bottom:6px;">3. Orders Received (' + receivedRows.length + ')</div>' +
+            (receivedRows.length === 0 ? '<div style="font-size:12px;color:var(--text-muted);">No orders received in this period.</div>' :
+              '<div class="table-wrap"><table class="report-table">' +
+                '<thead><tr><th>Date</th><th>Stock</th><th>Client / Order Details</th><th class="text-right">Value</th></tr></thead>' +
+                '<tbody>' + receivedRows.map(function (ev) {
+                  var c = state.companies.find(function (x) { return x.id === ev.companyId; }) || { ticker: '-' };
+                  var od = isEventOverdue(ev);
+                  return '<tr>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(ev.date) + '</td>' +
+                    '<td class="mono"><strong>' + escapeHtml(c.ticker) + '</strong></td>' +
+                    '<td>' + escapeHtml(ev.description) + '<div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ev.marginProfile || 'Standard') + (od ? ' • <strong class="text-red">OVERDUE</strong>' : '') + '</div></td>' +
+                    '<td class="text-right mono text-green" style="white-space:nowrap;"><strong>₹' + formatCr(ev.value) + ' Cr</strong></td>' +
+                  '</tr>';
+                }).join('') + '</tbody>' +
+              '</table></div>') +
+          '</div>' +
+
+          '<div>' +
+            '<div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#1e40af;margin-bottom:6px;">4. Orders Executed (' + executedRows.length + ')</div>' +
+            (executedRows.length === 0 ? '<div style="font-size:12px;color:var(--text-muted);">No executed milestones in this period.</div>' :
+              '<div class="table-wrap"><table class="report-table">' +
+                '<thead><tr><th>Date</th><th>Stock</th><th>Executed Milestone</th><th class="text-right">Value</th></tr></thead>' +
+                '<tbody>' + executedRows.map(function (ev) {
+                  var c = state.companies.find(function (x) { return x.id === ev.companyId; }) || { ticker: '-' };
+                  return '<tr>' +
+                    '<td class="mono" style="white-space:nowrap;">' + escapeHtml(ev.date) + '</td>' +
+                    '<td class="mono"><strong>' + escapeHtml(c.ticker) + '</strong></td>' +
+                    '<td>' + escapeHtml(ev.description) + '</td>' +
+                    '<td class="text-right mono text-blue" style="white-space:nowrap;"><strong>₹' + formatCr(ev.value) + ' Cr</strong></td>' +
+                  '</tr>';
+                }).join('') + '</tbody>' +
+              '</table></div>') +
+          '</div>';
+
+        reportEl.classList.remove('hidden');
+        document.getElementById('report-export-bar').classList.remove('hidden');
+
+        // Build WhatsApp plain-text summary
+        var lines = [
+          '📊 *ORDERPULSE EXECUTIVE REPORT*',
+          '📌 *Scope:* ' + scopeText,
+          '🗓️ *Period:* ' + periodText,
+          '🩺 *Avg Health Score:* ' + avgScore + '/100',
+          '',
+          '💰 *Orders Received:* ₹' + formatCr(periodReceived) + ' Cr',
+          '✅ *Orders Executed:* ₹' + formatCr(periodExecuted) + ' Cr',
+          '📦 *Net Pending Book:* ₹' + formatCr(netPending) + ' Cr',
+          '',
+          '*Watchlist Scorecard:*'
+        ];
+        targets.forEach(function (c) {
+          var m = calculateCompanyMetrics(c);
+          var icon = m.score >= 75 ? '🟢' : m.score >= 50 ? '🟡' : '🔴';
+          lines.push(icon + ' *' + c.ticker + '* [' + m.score + '/100 ' + m.healthLabel + '] — ₹' + formatINR(c.currentPrice) + ' | B2B: ' + m.bookToBill.toFixed(2) + 'x | Pending: ₹' + formatCr(m.pendingBook) + ' Cr');
+        });
+        if (notes) lines.push('', '📝 *Note:* ' + notes);
+        state.lastWhatsAppText = lines.join('\n');
+
+        reportEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Executive Report generated!');
+      }
+
+      // ==================== 12. NAVIGATION, DROPDOWNS & HELPERS ====================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ['watchlist', 'orderlog', 'report'].forEach(function (t) {
+          document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        document.getElementById('fab-log-order').classList.toggle('hidden', tabName === 'report');
+        if (tabName === 'report') refreshDropdowns();
+      }
+
+      function refreshDropdowns() {
+        var opts = state.companies.map(function (c) {
+          return '<option value="' + c.id + '">' + escapeHtml(c.ticker) + ' — ' + escapeHtml(c.name) + '</option>';
+        }).join('');
+        document.getElementById('evt-company').innerHTML = opts;
+        document.getElementById('log-company-filter').innerHTML = '<option value="ALL">All Watchlist Companies (' + state.companies.length + ')</option>' + opts;
+        document.getElementById('report-scope').innerHTML = '<option value="ALL">All Watchlist Companies (' + state.companies.length + ')</option>' + opts;
+      }
+
+      function renderAll() {
+        renderWatchlist();
+        renderOrderLog();
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function formatINR(num) {
+        return Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatCr(num) {
+        return Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        var box = document.getElementById('toast-box');
+        if (!box) return;
+        var pill = document.createElement('div');
+        pill.className = 'toast-pill';
+        pill.textContent = msg;
+        box.appendChild(pill);
+        setTimeout(function () {
+          if (pill.parentNode) pill.parentNode.removeChild(pill);
+        }, 2600);
+      }
+
+      function copyTextReliable(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('WhatsApp summary copied to clipboard!');
+        } catch (e) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportBackupFile() {
+        var json = JSON.stringify({ companies: state.companies, events: state.events }, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'OrderPulse_Backup_' + new Date().toISOString().split('T')[0] + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON backup downloaded!');
+      }
+
+      function markOrderExecuted(eventId) {
+        var ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        var comp = state.companies.find(function (c) { return c.id === ev.companyId; });
+        ev.status = 'Converted';
+        state.events.unshift({
+          id: 'evt_' + Date.now(),
+          companyId: ev.companyId,
+          type: 'Order Executed',
+          description: 'Executed: ' + ev.description,
+          value: ev.value,
+          date: new Date().toISOString().split('T')[0],
+          sharePriceOnDate: comp ? comp.currentPrice : ev.sharePriceOnDate,
+          dueDate: '',
+          marginProfile: ev.marginProfile || 'Standard',
+          clientSegment: ev.clientSegment || 'Govt / PSU',
+          notes: '100% Executed & Billed',
+          status: 'Completed'
+        });
+        saveState();
+        renderAll();
+        showToast('Order marked as Executed!');
+      }
+
+      // ==================== 13. DELEGATED EVENT LISTENERS ====================
+      function initEventDelegation() {
+        // Unified click delegation on document.body
+        document.body.addEventListener('click', function (e) {
+          var backdropId = e.target && e.target.getAttribute && e.target.getAttribute('data-backdrop');
+          if (backdropId) {
+            closeModal(backdropId);
+            return;
+          }
+
+          var actionEl = e.target.closest ? e.target.closest('[data-action]') : null;
+          if (!actionEl) return;
+
+          var action = actionEl.getAttribute('data-action');
+          var id = actionEl.getAttribute('data-id');
+
+          if (action === 'dismiss-error') {
+            document.getElementById('global-error-banner').classList.add('hidden');
+          } else if (action === 'switch-tab') {
+            switchTab(actionEl.getAttribute('data-tab'));
+          } else if (action === 'open-add-stock') {
+            document.getElementById('form-add-stock').reset();
+            document.getElementById('add-stock-search').value = '';
+            document.getElementById('add-stock-dropdown').classList.add('hidden');
+            document.getElementById('web-search-status').textContent = '';
+            openModal('modal-add-stock');
+            setTimeout(function () {
+              var inp = document.getElementById('add-stock-search');
+              if (inp) inp.focus();
+            }, 50);
+          } else if (action === 'close-modal') {
+            closeModal(actionEl.getAttribute('data-modal'));
+          } else if (action === 'pick-stock-result') {
+            var dd = document.getElementById('add-stock-dropdown');
+            var idx = Number(actionEl.getAttribute('data-idx'));
+            if (dd && dd._currentResults && dd._currentResults[idx]) {
+              applySelectedSearchResult(dd._currentResults[idx]);
+            }
+          } else if (action === 'pick-custom-stock') {
+            var dd2 = document.getElementById('add-stock-dropdown');
+            var rawQ = (dd2 && dd2._rawQuery) ? dd2._rawQuery : '';
+            document.getElementById('add-comp-name').value = rawQ;
+            document.getElementById('add-ticker').value = rawQ.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 10);
+            document.getElementById('add-stock-dropdown').classList.add('hidden');
+            document.getElementById('add-price').focus();
+          } else if (action === 'sync-prices') {
+            syncLiveWatchlistPrices();
+          } else if (action === 'select-sector') {
+            state.selectedSector = actionEl.getAttribute('data-sector');
+            renderWatchlist();
+          } else if (action === 'toggle-score') {
+            state.expandedScoreIds[id] = !state.expandedScoreIds[id];
+            renderWatchlist();
+          } else if (action === 'open-edit-price') {
+            var comp = state.companies.find(function (c) { return c.id === id; });
+            if (comp) {
+              document.getElementById('edit-price-id').value = comp.id;
+              document.getElementById('edit-price-title').textContent = 'Update ' + comp.ticker + ' Share Price';
+              document.getElementById('edit-price-input').value = comp.currentPrice;
+              openModal('modal-edit-price');
+            }
+          } else if (action === 'open-log-event') {
+            if (state.companies.length === 0) {
+              showToast('Add a company first.');
+              return;
+            }
+            refreshDropdowns();
+            var sel = document.getElementById('evt-company');
+            if (id) sel.value = id;
+            var targetComp = state.companies.find(function (c) { return c.id === sel.value; });
+            if (targetComp) document.getElementById('evt-price').value = targetComp.currentPrice;
+            document.getElementById('evt-date').value = new Date().toISOString().split('T')[0];
+            openModal('modal-log-event');
+          } else if (action === 'open-detail') {
+            openCompanyDetail(id, 'orders');
+          } else if (action === 'switch-detail-tab') {
+            openCompanyDetail(id, actionEl.getAttribute('data-subtab'));
+          } else if (action === 'detail-add-order') {
+            closeModal('modal-company-detail');
+            refreshDropdowns();
+            document.getElementById('evt-company').value = id;
+            var tc = state.companies.find(function (c) { return c.id === id; });
+            if (tc) document.getElementById('evt-price').value = tc.currentPrice;
+            document.getElementById('evt-date').value = new Date().toISOString().split('T')[0];
+            openModal('modal-log-event');
+          } else if (action === 'mark-executed') {
+            markOrderExecuted(id);
+          } else if (action === 'detail-mark-executed') {
+            markOrderExecuted(id);
+            openCompanyDetail(actionEl.getAttribute('data-comp'), 'orders');
+          } else if (action === 'delete-event') {
+            state.events = state.events.filter(function (ev) { return ev.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Order event deleted.');
+          } else if (action === 'detail-delete-event') {
+            state.events = state.events.filter(function (ev) { return ev.id !== id; });
+            saveState();
+            renderAll();
+            openCompanyDetail(actionEl.getAttribute('data-comp'), 'orders');
+            showToast('Order event deleted.');
+          } else if (action === 'delete-company') {
+            state.companies = state.companies.filter(function (c) { return c.id !== id; });
+            state.events = state.events.filter(function (ev) { return ev.companyId !== id; });
+            saveState();
+            refreshDropdowns();
+            renderAll();
+            closeModal('modal-company-detail');
+            showToast('Company removed from watchlist.');
+          } else if (action === 'filter-log-type') {
+            state.logTypeFilter = actionEl.getAttribute('data-type');
+            document.querySelectorAll('#log-type-chips .chip').forEach(function (ch) {
+              ch.classList.toggle('active', ch === actionEl);
+            });
+            renderOrderLog();
+          } else if (action === 'generate-report') {
+            generateExecutiveReport();
+          } else if (action === 'print-report') {
+            window.print();
+          } else if (action === 'copy-whatsapp') {
+            if (state.lastWhatsAppText) copyTextReliable(state.lastWhatsAppText);
+          } else if (action === 'open-backup') {
+            openModal('modal-backup');
+          } else if (action === 'download-json') {
+            exportBackupFile();
+          } else if (action === 'reset-sample') {
+            state.companies = JSON.parse(JSON.stringify(SAMPLE_DATA.companies));
+            state.events = JSON.parse(JSON.stringify(SAMPLE_DATA.events));
+            saveState();
+            refreshDropdowns();
+            renderAll();
+            closeModal('modal-backup');
+            showToast('Reset to default sample stocks.');
+          }
+        });
+
+        // Delegated Form Submissions
+        document.body.addEventListener('submit', function (e) {
+          var form = e.target;
+          if (!form || !form.id) return;
+
+          if (form.id === 'form-add-stock') {
+            e.preventDefault();
+            var name = document.getElementById('add-comp-name').value.trim();
+            var ticker = document.getElementById('add-ticker').value.trim().toUpperCase();
+            var exchange = document.getElementById('add-exchange').value || 'NSE';
+            var sector = document.getElementById('add-sector').value.trim() || 'Listed Equity';
+            var price = parseFloat(document.getElementById('add-price').value) || 0;
+            var prev = parseFloat(document.getElementById('add-prev-close').value);
+            var openBook = parseFloat(document.getElementById('add-opening-book').value) || 0;
+            var ySym = document.getElementById('add-yahoo-sym').value.trim() || (ticker + (exchange === 'BSE' ? '.BO' : '.NS'));
+
+            if (!name || !ticker || price <= 0) {
+              showToast('Enter company name, ticker, and price.');
+              return;
+            }
+
+            state.companies.unshift({
+              id: 'comp_' + Date.now(),
+              ticker: ticker,
+              name: name,
+              exchange: exchange,
+              yahooSymbol: ySym,
+              sector: sector,
+              currentPrice: price,
+              prevClose: (!isNaN(prev) && prev > 0) ? prev : price,
+              openingOrderBook: openBook,
+              fundamentals: getDefaultFundamentals()
+            });
+
+            saveState();
+            refreshDropdowns();
+            renderAll();
+            closeModal('modal-add-stock');
+            showToast(ticker + ' added to Watchlist!');
+          } else if (form.id === 'form-log-event') {
+            e.preventDefault();
+            var compId = document.getElementById('evt-company').value;
+            var type = document.getElementById('evt-type').value;
+            var date = document.getElementById('evt-date').value;
+            var desc = document.getElementById('evt-desc').value.trim();
+            var val = parseFloat(document.getElementById('evt-value').value) || 0;
+            var priceOnDate = parseFloat(document.getElementById('evt-price').value) || 0;
+            var margin = document.getElementById('evt-margin').value || 'Standard';
+            var segment = document.getElementById('evt-segment').value || 'Govt / PSU';
+            var dueDate = document.getElementById('evt-due-date').value || '';
+            var notes = document.getElementById('evt-notes').value.trim();
+
+            state.events.unshift({
+              id: 'evt_' + Date.now(),
+              companyId: compId,
+              type: type,
+              description: desc,
+              value: val,
+              date: date,
+              sharePriceOnDate: priceOnDate,
+              dueDate: dueDate,
+              marginProfile: margin,
+              clientSegment: segment,
+              notes: notes,
+              status: type === 'Order Executed' ? 'Completed' : 'Active'
+            });
+
+            saveState();
+            renderAll();
+            form.reset();
+            closeModal('modal-log-event');
+            showToast(type + ' saved!');
+          } else if (form.id === 'form-edit-price') {
+            e.preventDefault();
+            var cid = document.getElementById('edit-price-id').value;
+            var newPrice = parseFloat(document.getElementById('edit-price-input').value);
+            var target = state.companies.find(function (c) { return c.id === cid; });
+            if (target && !isNaN(newPrice) && newPrice > 0) {
+              target.prevClose = target.currentPrice;
+              target.currentPrice = newPrice;
+              saveState();
+              renderAll();
+              closeModal('modal-edit-price');
+              showToast(target.ticker + ' price updated to ₹' + formatINR(newPrice));
+            }
+          } else if (form.id === 'form-save-fundamentals') {
+            e.preventDefault();
+            var fCompId = form.getAttribute('data-comp');
+            var fComp = state.companies.find(function (c) { return c.id === fCompId; });
+            if (fComp) {
+              fComp.fundamentals = {
+                annualRevenue: parseFloat(document.getElementById('fund-rev').value) || 0,
+                opmCurrent: parseFloat(document.getElementById('fund-opm').value) || 0,
+                opmTrend: document.getElementById('fund-opm-trend').value || 'Stable',
+                ocfToPat: parseFloat(document.getElementById('fund-ocf').value) || 0,
+                debtorDays: parseInt(document.getElementById('fund-debtor').value, 10) || 0,
+                debtToEquity: parseFloat(document.getElementById('fund-de').value) || 0,
+                fiiDiiBuying: document.getElementById('fund-fii').checked,
+                promoterPledgeHigh: document.getElementById('fund-pledge').checked,
+                mgmtAuditorAlert: document.getElementById('fund-mgmt').checked,
+                thesis: document.getElementById('fund-thesis').value.trim(),
+                exitTrigger: document.getElementById('fund-exit').value.trim()
+              };
+              saveState();
+              renderAll();
+              openCompanyDetail(fComp.id, 'health');
+              showToast(fComp.ticker + ' Health Score updated!');
+            }
+          }
+        });
+
+        // Direct Input & Change Listeners
+        document.getElementById('watchlist-search-input').addEventListener('input', renderWatchlist);
+        document.getElementById('add-stock-search').addEventListener('input', function (e) {
+          handleStockSearchInput(e.target.value);
+        });
+        document.getElementById('evt-company').addEventListener('change', function (e) {
+          var c = state.companies.find(function (x) { return x.id === e.target.value; });
+          if (c) document.getElementById('evt-price').value = c.currentPrice;
+        });
+        document.getElementById('log-company-filter').addEventListener('change', renderOrderLog);
+
+        document.getElementById('import-json-input').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              if (Array.isArray(parsed.companies) && Array.isArray(parsed.events)) {
+                state.companies = parsed.companies;
+                state.events = parsed.events;
+                saveState();
+                refreshDropdowns();
+                renderAll();
+                closeModal('modal-backup');
+                showToast('Backup imported successfully!');
+              } else {
+                showToast('Invalid JSON structure.');
+              }
+            } catch (err) {
+              showToast('Could not read JSON file.');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // ==================== 14. SAFE BOOTSTRAP ====================
+      function bootApp() {
+        loadState();
+        refreshDropdowns();
+        renderAll();
+        initEventDelegation();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
+    })();
+  </script>
+</body>
+</html>
